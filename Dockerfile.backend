@@ -1,3 +1,6 @@
+# Multi-stage builds
+# primer FROM hace la compilacion del jar pero levanta varios frameworks extra como el de test
+# el segundo from agarra ese jar y crea la imagen haciendo que pese mucho menos
 # Etapa 1: Construcción (Build)
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
@@ -13,6 +16,8 @@ RUN mvn clean package -f backend/pom.xml -DskipTests
 RUN echo "--- CONTENIDO DEL JAR ---" && jar tf /app/backend/target/torque-analyzer-1.0.0.jar
 
 # Etapa 2: Imagen de ejecución (Liviana)
+# esta la opcion de usar esto que hace todavia mas liviano el jar final, pero puede generar inompatibilidad
+# FROM eclipse-temurin:21-jre-alpine
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 
