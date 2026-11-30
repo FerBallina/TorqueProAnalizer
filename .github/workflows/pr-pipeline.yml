@@ -1,0 +1,41 @@
+name: Pipeline PR (AI Review + Tests)
+
+on:
+  pull_request:
+    branches: [ main ] # Se dispara cada vez que abres o actualizas un PR hacia main
+
+jobs:
+  agente-review:
+    name: 1. Agente de Code Review
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Necesario para comparar ramas con git diff
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar librería de IA
+        run: pip install google-generativeai
+
+      - name: Ejecutar Agente
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scripts/review.py
+
+  testing:
+    name: 2. Paquete de Testing
+    runs-on: ubuntu-latest
+    needs: agente-review # <-- CLAVE: Solo corre si 'agente-review' terminó sin errores
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Correr tests
+        run: |
+          echo "Aquí iría tu comando de test, ej: npm test o pytest"
+          # pytest
