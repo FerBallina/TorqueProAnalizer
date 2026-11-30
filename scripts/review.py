@@ -1,24 +1,26 @@
+import json
 import os
 import subprocess
-from openai import OpenAI
+import urllib.error
+import urllib.request
 
-# 1. Conectar con el endpoint actual de GitHub Models
-client = OpenAI(
-    base_url="https://models.github.ai/inference",
-    api_key=os.environ["GITHUB_TOKEN"],
-)
-
-# 2. Obtener los cambios del Pull Request
+# 1. Obtener los cambios del Pull Request
 diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"]).decode("utf-8")
 
 if not diff.strip():
     print("No hay cambios para revisar.")
     exit(0)
 
-# 3. Pedirle el review al modelo (con prefijo openai/)
-response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
-    messages=[
+# 2. Preparar la petición directa a GitHub Models
+url = "https://models.github.ai/inference/chat/completions"
+headers = {
+    "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+    "Content-Type": "application/json",
+}
+
+payload = {
+    "model": "openai/gpt-4o-mini",
+    "messages": [
         {
             "role": "system",
             "content": (
@@ -32,9 +34,21 @@ response = client.chat.completions.create(
         },
         {"role": "user", "content": f"Revisa estos cambios:\n\n{diff}"},
     ],
+}
+
+req = urllib.request.Request(
+    url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST"
 )
 
-review_text = response.choices[0].message.content
+# 3. Ejecutar y manejar cualquier respuesta del servidor
+try:
+    with urllib.request.urlopen(req) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        review_text = data["choices"][0]["message"]["content"]
+except urllib.error.HTTPError as e:
+    error_body = e.read().decode("utf-8")
+    print(f"❌ Error HTTP {e.code} de GitHub Models: {error_body}")
+    exit(1)
 
 print("=== RESULTADO DEL AGENTE DE REVIEW ===")
 print(review_text)
