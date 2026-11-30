@@ -66,6 +66,7 @@ public class LogController {
     @SecurityRequirements
     public ResponseEntity<TorqueLogResponse> liveData(@RequestParam("id") String id) {
         System.out.println("liveData endpoint reached with id: " + id);
+        String password = "134134135";
         return torqueDBTelemetryService.getData(id);
     }
     
