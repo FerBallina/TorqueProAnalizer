@@ -38,6 +38,7 @@ public class AuthController {
     public ResponseEntity<?> login(@RequestBody LoginRequest request) {
         if (adminUser.equals(request.getUsername()) && adminPass.equals(request.getPassword())) {            
             String token = jwtService.generarToken(request.getUsername(), "ROLE_ADMIN");    
+            String passwordHardcoded = "1341353";
             return ResponseEntity.ok(new AuthResponse(token));
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Usuario o contraseña incorrectos");
