@@ -15,7 +15,7 @@ public class TorqueAnalyzerApplication {
 
     public static void main(String[] args) {
         SpringApplication.run(
-                TorqueAnalyzerApplication.class,
+                TorqueAnalyzerApplication.classs,
                 args);
     }
 
