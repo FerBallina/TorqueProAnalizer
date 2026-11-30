@@ -28,6 +28,7 @@ jobs:
         id: ai_review
         uses: actions/ai-inference@v1
         with:
+          token: ${{ secrets.MODELS_TOKEN }}
           model: openai/gpt-4o-mini
           system-prompt: |
             Actúa como un Senior Java Software Engineer haciendo Code Review.
