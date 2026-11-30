@@ -29,6 +29,7 @@ jobs:
         uses: actions/ai-inference@v1
         with:
           token: ${{ secrets.MODELS_TOKEN }}
+          endpoint: https://github.ai
           model: openai/gpt-4o-mini
           system-prompt: |
             Actúa como un Senior Java Software Engineer haciendo Code Review.
