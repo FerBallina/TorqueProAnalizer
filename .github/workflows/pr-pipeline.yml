@@ -26,11 +26,6 @@ jobs:
       - name: Instalar librería
         run: pip install openai
 
-      - name: Ejecutar Agente
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # <-- Ya existe automáticamente en GitHub
-        run: python scripts/review.py
-
   testing:
     name: 2. Paquete de Testing y Coverage
     runs-on: ubuntu-latest
