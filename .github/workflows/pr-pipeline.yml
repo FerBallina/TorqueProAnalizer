@@ -30,6 +30,9 @@ jobs:
     name: 2. Paquete de Testing y Coverage
     runs-on: ubuntu-latest
     needs: agente-review
+    defaults:
+      run:
+        working-directory: ./backend 
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
@@ -40,6 +43,7 @@ jobs:
           java-version: '21' # Cámbialo a '17' si tu proyecto usa Java 17
           distribution: 'temurin'
           cache: maven
+          cache-dependency-path: ./backend/pom.xml
 
       - name: Ejecutar Tests y Validar Coverage (JaCoCo)
         run: mvn test
