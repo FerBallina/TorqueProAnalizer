@@ -2,9 +2,9 @@ import os
 import subprocess
 from openai import OpenAI
 
-# 1. Conectar con GitHub Models usando el token automático
+# 1. Conectar con el endpoint actual de GitHub Models
 client = OpenAI(
-    base_url="https://azure.com",
+    base_url="https://models.github.ai/inference",
     api_key=os.environ["GITHUB_TOKEN"],
 )
 
@@ -15,9 +15,9 @@ if not diff.strip():
     print("No hay cambios para revisar.")
     exit(0)
 
-# 3. Pedirle el review al modelo
+# 3. Pedirle el review al modelo (con prefijo openai/)
 response = client.chat.completions.create(
-    model="gpt-4o-mini",
+    model="openai/gpt-4o-mini",
     messages=[
         {
             "role": "system",
