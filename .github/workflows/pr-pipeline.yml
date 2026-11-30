@@ -25,31 +25,44 @@ jobs:
           cat pr_diff.txt
 
       - name: Ejecutar Agente de Review
-        id: ai_review
-        uses: actions/ai-inference@v1
-        with:
-          token: ${{ secrets.MODELS_TOKEN }}
-          endpoint: https://github.ai
-          model: openai/gpt-4o-mini
-          system-prompt: |
-            Actúa como un Senior Java Software Engineer haciendo Code Review.
-            Revisa el 'git diff' buscando bugs críticos, errores de sintaxis, problemas de seguridad o malas prácticas graves.
-            Sé breve y directo.
-            Si encuentras un error crítico que rompa producción o sea inseguro, empieza tu respuesta exactamente con la palabra: BLOQUEAR.
-            De lo contrario, empieza con: APROBADO.
-          prompt-file: pr_diff.txt
-
-      - name: Evaluar resultado del Agente
         env:
-          REVIEW_RESULT: ${{ steps.ai_review.outputs.response }}
+          MODELS_TOKEN: ${{ secrets.MODELS_TOKEN }}
         run: |
+          DIFF=$(git diff origin/main...HEAD)
+          if [ -z "$DIFF" ]; then
+            echo "Sin cambios para revisar."
+            exit 0
+          fi
+
+          PAYLOAD=$(jq -n --arg diff "$DIFF" '{
+            model: "openai/gpt-4o-mini",
+            messages: [
+              {
+                role: "system",
+                content: "Actúa como un Senior Java Software Engineer haciendo Code Review. Revisa el git diff buscando bugs críticos, errores de sintaxis, problemas de seguridad o malas prácticas graves. Sé breve y directo. Si encuentras un error crítico que rompa producción o sea inseguro, empieza tu respuesta exactamente con la palabra: BLOQUEAR. De lo contrario, empieza con: APROBADO."
+              },
+              {
+                role: "user",
+                content: ("Revisa estos cambios:\n\n" + $diff)
+              }
+            ]
+          }')
+
+          RESPONSE=$(curl -sS -f https://github.ai \
+            -H "Authorization: Bearer $MODELS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$PAYLOAD")
+
+          REVIEW_TEXT=$(echo "$RESPONSE" | jq -r '.choices[0].message.content')
           echo "=== RESULTADO DEL AGENTE DE REVIEW ==="
-          echo "$REVIEW_RESULT"
-          if [[ "$REVIEW_RESULT" == BLOQUEAR* ]]; then
+          echo "$REVIEW_TEXT"
+
+          if [[ "$REVIEW_TEXT" == BLOQUEAR* ]]; then
             echo "❌ El agente bloqueó el PR por errores críticos."
             exit 1
           fi
           echo "✅ Code review aprobado."
+
 
   testing:
     name: 2. Paquete de Testing
