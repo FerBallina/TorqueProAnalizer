@@ -2,7 +2,11 @@ name: Pipeline PR (AI Review + Tests)
 
 on:
   pull_request:
-    branches: [ main ] # Se dispara cada vez que abres o actualizas un PR hacia main
+    branches: [ main ]
+
+permissions:
+  contents: read
+  models: read # <-- Permiso gratuito para usar los modelos de IA de GitHub
 
 jobs:
   agente-review:
@@ -12,30 +16,29 @@ jobs:
       - name: Descargar código
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0 # Necesario para comparar ramas con git diff
+          fetch-depth: 0
 
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Instalar librería de IA
-        run: pip install google-generativeai
+      - name: Instalar librería
+        run: pip install openai
 
       - name: Ejecutar Agente
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # <-- Ya existe automáticamente en GitHub
         run: python scripts/review.py
 
   testing:
     name: 2. Paquete de Testing
     runs-on: ubuntu-latest
-    needs: agente-review # <-- CLAVE: Solo corre si 'agente-review' terminó sin errores
+    needs: agente-review
     steps:
       - name: Descargar código
         uses: actions/checkout@v4
 
-      - name: Correr tests
+      - name: Correr tests en Java
         run: |
-          echo "Aquí iría tu comando de test, ej: npm test o pytest"
-          # pytest
+          echo "Si el agente aprobó, aquí corren tus tests (ej: ./mvnw test)"
