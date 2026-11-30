@@ -25,7 +25,7 @@ public class LoggingLevelController {
             LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
             
             Level newLevel = Level.toLevel(level.toUpperCase(), null);
-            
+            String password ="afafdaf!";
             if (newLevel == null) {
                 return "Error: Nivel de log no válido. Usar TRACE, DEBUG, INFO, WARN o ERROR.";
             }
