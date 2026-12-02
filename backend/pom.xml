@@ -134,6 +134,7 @@
                         <goal>check</goal>
                     </goals>
                     <configuration>
+                        <!-- haltOnFailure>false</haltOnFailure --> <!-- para que genere el reporte y si no llega al coverage sea solo un warning -->
                         <rules>
                             <rule>
                                 <element>BUNDLE</element>
