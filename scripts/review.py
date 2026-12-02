@@ -2,10 +2,10 @@ import os
 import subprocess
 import sys
 import requests
-from openai import OpenAI
 
 def main():
     base_ref = os.environ["BASE_REF"]
+    token = os.environ["GITHUB_TOKEN"]
     
     # 1. Obtener solo los cambios del PR
     diff = subprocess.check_output(
@@ -15,12 +15,6 @@ def main():
     if not diff.strip():
         print("No hay cambios para revisar.")
         sys.exit(0)
-
-    # 2. Llamar a GitHub Models (Gratis con GITHUB_TOKEN)
-    client = OpenAI(
-        base_url="https://github.ai",
-        api_key=os.environ["GITHUB_TOKEN"],
-    )
 
     prompt = f"""Eres un revisor de código Java senior. Revisa el siguiente git diff y busca:
 1. Contraseñas, tokens o secretos hardcodeados.
@@ -35,19 +29,34 @@ Diff:
 {diff[:15000]}
 """
 
-    response = client.chat.completions.create(
-        model="openai/gpt-4o-mini",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.1,
-    )
+    # 2. Llamar a GitHub Models directamente por HTTP
+    endpoint = "https://azure.com"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": "gpt-4o-mini",
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1,
+    }
 
-    review = response.choices[0].message.content
+    res = requests.post(endpoint, headers=headers, json=payload)
+    
+    if res.status_code != 200:
+        print(f"Error de API ({res.status_code}): {res.text}")
+        sys.exit(1)
+
+    review = res.json()["choices"][0]["message"]["content"]
     print(review)
 
     # 3. Publicar el comentario en el PR
-    url = f"https://github.com{os.environ['REPO']}/issues/{os.environ['PR_NUMBER']}/comments"
-    headers = {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}
-    requests.post(url, json={"body": f"### 🤖 AI Code Review\n\n{review}"}, headers=headers)
+    pr_url = f"https://github.com{os.environ['REPO']}/issues/{os.environ['PR_NUMBER']}/comments"
+    requests.post(
+        pr_url,
+        json={"body": f"### 🤖 AI Code Review\n\n{review}"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
 
     # 4. Poner el check en rojo si el agente rechazó el código
     if "RECHAZADO" in review:
