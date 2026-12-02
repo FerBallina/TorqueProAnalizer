@@ -6,7 +6,8 @@ on:
 
 permissions:
   contents: read
-  models: read # <-- Permiso gratuito para usar los modelos de IA de GitHub
+  models: read
+  pull-requests: write
 
 jobs:
   agente-review:
@@ -23,8 +24,16 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Instalar librería
-        run: pip install openai
+      - name: Instalar librerías
+        run: pip install openai requests
+
+      - name: Ejecutar Code Review con IA
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: python .github/scripts/review.py
 
   testing:
     name: 2. Paquete de Testing y Coverage backend
@@ -40,11 +49,10 @@ jobs:
       - name: Configurar JDK
         uses: actions/setup-java@v4
         with:
-          java-version: '21' # Cámbialo a '17' si tu proyecto usa Java 17
+          java-version: '21'
           distribution: 'temurin'
           cache: maven
           cache-dependency-path: ./backend/pom.xml
 
-      - name: Ejecutar Tests y Validar Coverage  (JaCoCo)
+      - name: Ejecutar Tests y Validar Coverage (JaCoCo)
         run: mvn verify
-
