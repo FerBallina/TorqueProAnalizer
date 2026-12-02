@@ -30,9 +30,11 @@ Diff:
 {diff[:25000]}
 """
 
-    # 2. Llamar a Gemini API (pasando la key por header)
+    # 2. Llamar a Gemini API (Modelo gratuito vigente)
     base_url = "https://googleapis.com"
-    path = "/v1beta/models/gemini-2.5-flash:generateContent"
+    model = "gemini-3.5-flash-lite"
+    path = f"/v1beta/models/{model}:generateContent"
+
     url = base_url + path
 
     headers = {
@@ -45,7 +47,6 @@ Diff:
     }
 
     res = requests.post(url, headers=headers, json=payload)
-
 
 
     if res.status_code != 200:
