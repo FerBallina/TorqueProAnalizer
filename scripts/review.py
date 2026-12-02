@@ -31,7 +31,10 @@ Diff:
 """
 
     # 2. Llamar a Gemini API (pasando la key por header)
-    url = "https://googleapis.com"
+    base_url = "https://googleapis.com"
+    path = "/v1beta/models/gemini-2.5-flash:generateContent"
+    url = base_url + path
+
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": gemini_key.strip(),
@@ -42,6 +45,7 @@ Diff:
     }
 
     res = requests.post(url, headers=headers, json=payload)
+
 
 
     if res.status_code != 200:
