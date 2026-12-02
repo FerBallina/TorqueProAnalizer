@@ -17,8 +17,8 @@ def main():
         sys.exit(0)
 
     # 2. Llamar a GitHub Models (Gratis con GITHUB_TOKEN)
-    client = OpenAI(
-        base_url="https://azure.com",
+     client = OpenAI(
+        base_url="https://github.ai",
         api_key=os.environ["GITHUB_TOKEN"],
     )
 
@@ -36,7 +36,7 @@ Diff:
 """
 
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model="openai/gpt-4o-mini",
         messages=[{"role": "user", "content": prompt}],
         temperature=0.1,
     )
