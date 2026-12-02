@@ -123,18 +123,11 @@ Diff:
     review = res.json()["candidates"][0]["content"]["parts"][0]["text"]
     print(review)
 
-    # 3. Publicar el comentario en el PR usando GitHub CLI (sin URLs)
+    # 3. Publicar el comentario en el PR usando GitHub CLI
     pr_num = os.environ["PR_NUMBER"]
     body = f"### 🤖 AI Code Review\n\n{review}"
     subprocess.run(["gh", "pr", "comment", pr_num, "--body", body], check=True)
     print("Comentario publicado en el PR con éxito.")
-
-
-    requests.post(
-        pr_url,
-        json={"body": f"### 🤖 AI Code Review\n\n{review}"},
-        headers={"Authorization": f"Bearer {gh_token}"},
-    )
 
     # 4. Poner el check en rojo si el agente rechazó el código
     if "RECHAZADO" in review:
