@@ -8,6 +8,7 @@ permissions:
   contents: read
   models: read
   pull-requests: write
+  issues: write
 
 jobs:
   agente-review:
