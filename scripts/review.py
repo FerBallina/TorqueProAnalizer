@@ -84,11 +84,15 @@ Diff:
 {diff[:25000]}
 """
 
-    # 2. Llamar a Gemini API
+    # 2. Llamar a Gemini API con fallback automático ante saturación (503)
     sub = "generativelanguage"
     domain = "googleapis.com"
-    model = "models/gemini-flash-latest"
-    url = f"https://{sub}.{domain}/v1beta/{model}:generateContent"
+    models = [
+        "models/gemini-flash-latest",
+        "models/gemini-flash-lite-latest",
+        "models/gemini-3.5-flash-lite",
+        "models/gemini-3.8-flash",
+    ]
 
     headers = {
         "Content-Type": "application/json",
@@ -99,11 +103,22 @@ Diff:
         "generationConfig": {"temperature": 0.1},
     }
 
-    res = requests.post(url, headers=headers, json=payload)
+    res = None
+    for model in models:
+        url = f"https://{sub}.{domain}/v1beta/{model}:generateContent"
+        print(f"Intentando revisión con {model}...")
+        res = requests.post(url, headers=headers, json=payload)
+        if res.status_code == 200:
+            break
+        if res.status_code in (429, 503):
+            print(f"{model} saturado ({res.status_code}), probando el siguiente...")
+            continue
+        break
 
-    if res.status_code != 200:
+    if res is None or res.status_code != 200:
         print(f"Error de API ({res.status_code}): {res.text}")
         sys.exit(1)
+
 
     review = res.json()["candidates"][0]["content"]["parts"][0]["text"]
     print(review)
