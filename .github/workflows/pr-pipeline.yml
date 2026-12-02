@@ -3,6 +3,8 @@ name: Pipeline PR (AI Review + Tests)
 on:
   pull_request:
     branches: [ main ]
+  push:
+    branches: [ main ]
 
 permissions:
   contents: read
