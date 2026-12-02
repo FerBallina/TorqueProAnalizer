@@ -86,7 +86,7 @@ Diff:
     api_host = "https://googleapis.com"
     chosen = "models/gemini-flash-latest"
     url = f"{api_host}/v1beta/{chosen}:generateContent"
-
+    
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": gemini_key.strip(),
@@ -95,7 +95,7 @@ Diff:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.1},
     }
-
+    
     res = requests.post(url, headers=headers, json=payload)
     
 
