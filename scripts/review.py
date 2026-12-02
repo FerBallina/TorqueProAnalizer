@@ -17,7 +17,7 @@ def main():
         sys.exit(0)
 
     # 2. Llamar a GitHub Models (Gratis con GITHUB_TOKEN)
-     client = OpenAI(
+    client = OpenAI(
         base_url="https://github.ai",
         api_key=os.environ["GITHUB_TOKEN"],
     )
