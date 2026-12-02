@@ -30,23 +30,44 @@ Diff:
 {diff[:25000]}
 """
 
-    # 2. Llamar a Gemini API (Modelo gratuito vigente)
-    base_url = "https://googleapis.com"
-    model = "gemini-3.5-flash-lite"
-    path = f"/v1beta/models/{model}:generateContent"
-
-    url = base_url + path
-
+    # 2. Consultar qué modelos tiene activos tu API Key hoy
+    api_host = "https://generativelanguage.googleapis.com"
     headers = {
         "Content-Type": "application/json",
         "x-goog-api-key": gemini_key.strip(),
     }
+
+    models_res = requests.get(f"{api_host}/v1beta/models", headers=headers)
+    if models_res.status_code != 200:
+        print(f"Error listando modelos ({models_res.status_code}): {models_res.text[:500]}")
+        sys.exit(1)
+
+    available = [
+        m["name"] for m in models_res.json().get("models", [])
+        if "generateContent" in m.get("supportedGenerationMethods", [])
+    ]
+    print("Modelos disponibles en tu cuenta:", available)
+
+    # Elegir el primer modelo Flash o Hydrogen disponible
+    chosen = next(
+        (m for m in available if "flash" in m or "hydrogen" in m),
+        available[0] if available else None
+    )
+    if not chosen:
+        print("No se encontraron modelos compatibles con generateContent.")
+        sys.exit(1)
+
+    print(f"Usando modelo: {chosen}")
+
+    # 3. Ejecutar el Code Review con el modelo detectado
+    url = f"{api_host}/v1beta/{chosen}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.1},
     }
 
     res = requests.post(url, headers=headers, json=payload)
+
 
 
     if res.status_code != 200:
