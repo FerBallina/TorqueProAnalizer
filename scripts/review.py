@@ -30,14 +30,19 @@ Diff:
 {diff[:25000]}
 """
 
-    # 2. Llamar a Gemini API (Capa gratuita)
-    url = f"https://googleapis.com{gemini_key}"
+    # 2. Llamar a Gemini API (pasando la key por header)
+    url = "https://googleapis.com"
+    headers = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": gemini_key.strip(),
+    }
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"temperature": 0.1},
     }
 
-    res = requests.post(url, json=payload)
+    res = requests.post(url, headers=headers, json=payload)
+
 
     if res.status_code != 200:
         print(f"Error de API ({res.status_code}): {res.text}")
