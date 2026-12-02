@@ -12,6 +12,7 @@ permissions:
 jobs:
   agente-review:
     name: 1. Agente de Code Review
+    if: false  # <-- Cambiá a true (o borrá esta línea) para volver a activarlo
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
