@@ -123,25 +123,11 @@ Diff:
     review = res.json()["candidates"][0]["content"]["parts"][0]["text"]
     print(review)
 
-    # 3. Publicar el comentario en el PR
-    gh_host = "github.com"
-    repo = os.environ["REPO"]
+    # 3. Publicar el comentario en el PR usando GitHub CLI (sin URLs)
     pr_num = os.environ["PR_NUMBER"]
-    pr_url = f"https://{gh_host}/repos/{repo}/issues/{pr_num}/comments"
-
-    gh_headers = {
-        "Authorization": f"Bearer {gh_token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
-
-    comment_res = requests.post(
-        pr_url,
-        json={"body": f"### 🤖 AI Code Review\n\n{review}"},
-        headers=gh_headers,
-    )
-    print(f"Comentario en PR (status {comment_res.status_code}): {comment_res.text}")
-
+    body = f"### 🤖 AI Code Review\n\n{review}"
+    subprocess.run(["gh", "pr", "comment", pr_num, "--body", body], check=True)
+    print("Comentario publicado en el PR con éxito.")
 
 
     requests.post(
