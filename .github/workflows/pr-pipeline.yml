@@ -8,12 +8,12 @@ permissions:
   contents: read
   models: read
   pull-requests: write
-  issues: write
+  issues: write  
 
 jobs:
   agente-review:
     name: 1. Agente de Code Review
-    if: true  # <-- Cambiá a true (o borrá esta línea) para volver a activarlo
+    if: github.event_name == 'pull_request' && true  # <-- Cambiá a true (o borrá esta línea) para volver a activarlo
     runs-on: ubuntu-latest
     steps:
       - name: Descargar código
@@ -42,6 +42,7 @@ jobs:
     name: 2. Paquete de Testing y Coverage backend
     runs-on: ubuntu-latest
     needs: agente-review
+    if: ${{ !cancelled() && (needs.agente-review.result == 'success' || needs.agente-review.result == 'skipped') }}
     defaults:
       run:
         working-directory: ./backend 
