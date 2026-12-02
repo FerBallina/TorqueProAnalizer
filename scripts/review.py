@@ -1,47 +1,57 @@
 import os
 import subprocess
+import sys
+import requests
 from openai import OpenAI
 
-# 1. Conectar con el endpoint actual de GitHub Models
-client = OpenAI(
-    base_url="https://models.github.ai/inference",
-    api_key=os.environ["GITHUB_TOKEN"],
-)
+def main():
+    base_ref = os.environ["BASE_REF"]
+    
+    # 1. Obtener solo los cambios del PR
+    diff = subprocess.check_output(
+        ["git", "diff", f"origin/{base_ref}...HEAD"], text=True
+    )
 
-# 2. Obtener los cambios del Pull Request
-diff = subprocess.check_output(["git", "diff", "origin/main...HEAD"]).decode("utf-8")
+    if not diff.strip():
+        print("No hay cambios para revisar.")
+        sys.exit(0)
 
-if not diff.strip():
-    print("No hay cambios para revisar.")
-    exit(0)
+    # 2. Llamar a GitHub Models (Gratis con GITHUB_TOKEN)
+    client = OpenAI(
+        base_url="https://azure.com",
+        api_key=os.environ["GITHUB_TOKEN"],
+    )
 
-# 3. Pedirle el review al modelo (con prefijo openai/)
-response = client.chat.completions.create(
-    model="openai/gpt-4o-mini",
-    messages=[
-        {
-            "role": "system",
-            "content": (
-                "Actúa como un Senior Java Software Engineer haciendo Code Review. "
-                "Revisa el 'git diff' buscando bugs críticos, errores de sintaxis, "
-                "problemas de seguridad o malas prácticas graves. Sé breve y directo. "
-                "Si encuentras un error crítico que rompa producción o sea inseguro, "
-                "empieza tu respuesta exactamente con la palabra: BLOQUEAR. "
-                "De lo contrario, empieza con: APROBADO."
-            ),
-        },
-        {"role": "user", "content": f"Revisa estos cambios:\n\n{diff}"},
-    ],
-)
+    prompt = f"""Eres un revisor de código Java senior. Revisa el siguiente git diff y busca:
+1. Contraseñas, tokens o secretos hardcodeados.
+2. Errores de sintaxis o tipos mal escritos (ej: .classs en lugar de .class).
+3. Malas prácticas o bugs evidentes.
 
-review_text = response.choices[0].message.content
+Responde en español de forma breve y directa.
+Si encuentras al menos un problema crítico o error de compilación/seguridad, termina tu respuesta exactamente con la palabra: RECHAZADO
+Si todo está bien, termina con: APROBADO
 
-print("=== RESULTADO DEL AGENTE DE REVIEW ===")
-print(review_text)
+Diff:
+{diff[:15000]}
+"""
 
-# 4. Bloquear el pipeline si empieza con BLOQUEAR
-if review_text.strip().startswith("BLOQUEAR"):
-    print("❌ El agente bloqueó el PR por errores críticos.")
-    exit(1)
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0.1,
+    )
 
-print("✅ Code review aprobado.")
+    review = response.choices[0].message.content
+    print(review)
+
+    # 3. Publicar el comentario en el PR
+    url = f"https://github.com{os.environ['REPO']}/issues/{os.environ['PR_NUMBER']}/comments"
+    headers = {"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}"}
+    requests.post(url, json={"body": f"### 🤖 AI Code Review\n\n{review}"}, headers=headers)
+
+    # 4. Poner el check en rojo si el agente rechazó el código
+    if "RECHAZADO" in review:
+        sys.exit(1)
+
+if __name__ == "__main__":
+    main()
