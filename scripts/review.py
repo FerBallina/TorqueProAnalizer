@@ -5,8 +5,9 @@ import requests
 
 def main():
     base_ref = os.environ["BASE_REF"]
-    token = os.environ["GITHUB_TOKEN"]
-    
+    gh_token = os.environ["GITHUB_TOKEN"]
+    gemini_key = os.environ["GEMINI_API_KEY"]
+
     # 1. Obtener solo los cambios del PR
     diff = subprocess.check_output(
         ["git", "diff", f"origin/{base_ref}...HEAD"], text=True
@@ -26,28 +27,23 @@ Si encuentras al menos un problema crítico o error de compilación/seguridad, t
 Si todo está bien, termina con: APROBADO
 
 Diff:
-{diff[:15000]}
+{diff[:25000]}
 """
 
-    # 2. Llamar a GitHub Models directamente por HTTP
-    endpoint = "https://azure.com"
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-    }
+    # 2. Llamar a Gemini API (Capa gratuita)
+    url = f"https://googleapis.com{gemini_key}"
     payload = {
-        "model": "gpt-4o-mini",
-        "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.1,
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.1},
     }
 
-    res = requests.post(endpoint, headers=headers, json=payload)
-    
+    res = requests.post(url, json=payload)
+
     if res.status_code != 200:
         print(f"Error de API ({res.status_code}): {res.text}")
         sys.exit(1)
 
-    review = res.json()["choices"][0]["message"]["content"]
+    review = res.json()["candidates"][0]["content"]["parts"][0]["text"]
     print(review)
 
     # 3. Publicar el comentario en el PR
@@ -55,7 +51,7 @@ Diff:
     requests.post(
         pr_url,
         json={"body": f"### 🤖 AI Code Review\n\n{review}"},
-        headers={"Authorization": f"Bearer {token}"},
+        headers={"Authorization": f"Bearer {gh_token}"},
     )
 
     # 4. Poner el check en rojo si el agente rechazó el código
