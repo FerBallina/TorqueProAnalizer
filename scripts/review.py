@@ -124,7 +124,7 @@ Diff:
     print(review)
 
     # 3. Publicar el comentario en el PR
-    gh_host = "://github.com"
+    gh_host = "github.com"
     repo = os.environ["REPO"]
     pr_num = os.environ["PR_NUMBER"]
     pr_url = f"https://{gh_host}/repos/{repo}/issues/{pr_num}/comments"
