@@ -124,9 +124,18 @@ Diff:
     print(review)
 
     # 3. Publicar el comentario en el PR
+    gh_host = "://github.com"
     repo = os.environ["REPO"]
     pr_num = os.environ["PR_NUMBER"]
-    pr_url = f"https://github.com{repo}/issues/{pr_num}/comments"
+    pr_url = f"https://{gh_host}/repos/{repo}/issues/{pr_num}/comments"
+
+    comment_res = requests.post(
+        pr_url,
+        json={"body": f"### 🤖 AI Code Review\n\n{review}"},
+        headers={"Authorization": f"Bearer {gh_token}"},
+    )
+    print(f"Comentario publicado en PR (status {comment_res.status_code})")
+
 
     requests.post(
         pr_url,
