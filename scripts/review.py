@@ -129,12 +129,19 @@ Diff:
     pr_num = os.environ["PR_NUMBER"]
     pr_url = f"https://{gh_host}/repos/{repo}/issues/{pr_num}/comments"
 
+    gh_headers = {
+        "Authorization": f"Bearer {gh_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+
     comment_res = requests.post(
         pr_url,
         json={"body": f"### 🤖 AI Code Review\n\n{review}"},
-        headers={"Authorization": f"Bearer {gh_token}"},
+        headers=gh_headers,
     )
-    print(f"Comentario publicado en PR (status {comment_res.status_code})")
+    print(f"Comentario en PR (status {comment_res.status_code}): {comment_res.text}")
+
 
 
     requests.post(
