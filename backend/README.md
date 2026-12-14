@@ -69,3 +69,11 @@ CREATE TABLE IF NOT EXISTS torque_telemetry (
 );
 -- Un índice opcional para que tus búsquedas por email vuelen de rápido:
 CREATE INDEX IF NOT EXISTS idx_torque_telemetry_email ON torque_telemetry(email);
+
+
+-para desactivar el agente que valida el codigo
+  pr-pipeline.yml poner false al final del if del agente
+
+-generar secret key 
+  $bytes = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
+
