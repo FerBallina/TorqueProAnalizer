@@ -3,3 +3,5 @@ frontend/target/
 frontend/node_modules/
 node_modules/
 notas.md
+backend/.env
+.env

@@ -2,10 +2,12 @@ package com.example.torqueanalyzer.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import java.security.Key;
+
+import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -19,21 +21,29 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private static final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    
-    private static final long EXPIRATION_TIME = 36000000; 
+    private final SecretKey secretKey;
+    private final long expirationTime;
+
+    public JwtService(
+        @Value("${app.jwt.secret}")
+        String secret,
+        @Value("${app.jwt.expiration:36000000}")
+        long expirationTime) {
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        this.secretKey = Keys.hmacShaKeyFor(keyBytes);
+        this.expirationTime = expirationTime;
+    }
 
     // 1. Generar el token (se usa en el Login)
     public String generarToken(String username, String role) {
         return Jwts.builder()
-                .setSubject(username)
-                .claim("role", role) // Guardamos el rol (ej: ROLE_ADMIN)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
-                .signWith(SECRET_KEY)
+                .subject(username)
+                .claim("role", role)// Guardamos el rol (ej: ROLE_ADMIN)
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + expirationTime))
+                .signWith(secretKey)
                 .compact();
     }
-
     // 2. Validar si el token es legítimo y no expiró
     public boolean isTokenValid(String token) {
         try {
@@ -63,10 +73,9 @@ public class JwtService {
 
     private Claims extractAllClaims(String token) {
         return Jwts.parser()
-                .verifyWith((javax.crypto.SecretKey) SECRET_KEY) 
+                .verifyWith(secretKey)
                 .build()
                 .parseSignedClaims(token)
-                .getPayload(); 
+                .getPayload();
     }
-
 }
