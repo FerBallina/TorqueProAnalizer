@@ -15,100 +15,82 @@ import java.util.Arrays;
  * Componente que parsea archivos CSV de telemetría y los transforma en objetos
  * `TorqueLog`.
  *
- * Lee el contenido del archivo, identifica los encabezados y crea una estructura
- * de registros en memoria para que luego los servicios puedan procesarlos. También
+ * Lee el contenido del archivo, identifica los encabezados y crea una
+ * estructura
+ * de registros en memoria para que luego los servicios puedan procesarlos.
+ * También
  * registra el total de columnas y filas cargadas para facilitar depuración.
  */
 @Component
 @Slf4j
 public class TorqueCsvParser {
 
-    public TorqueLog parse(
-            MultipartFile file
-    ) throws Exception {
+        public TorqueLog parse(
+                        MultipartFile file) throws Exception {
 
-        TorqueLog torqueLog  = new TorqueLog();
+                TorqueLog torqueLog = new TorqueLog();
 
-        try (
-                CSVReader reader =
-                        new CSVReader(
-                                new InputStreamReader(
-                                        file.getInputStream(),
-                                        StandardCharsets.UTF_8
-                                )
-                        )
-        ) {
+                try (
+                                CSVReader reader = new CSVReader(
+                                                new InputStreamReader(
+                                                                file.getInputStream(),
+                                                                StandardCharsets.UTF_8))) {
 
-            String[] headers =
-                    reader.readNext();
+                        String[] headers = reader.readNext();
 
-            if (headers == null) {
-                throw new IllegalArgumentException(
-                        "CSV vacío"
-                );
-            }
+                        if (headers == null) {
+                                throw new IllegalArgumentException(
+                                                "CSV vacío");
+                        }
 
-            torqueLog.setHeaders(
-                        Arrays.stream(headers)
-                                .map(String::trim)
-                                .toList()
-                );
-        
-        torqueLog.getHeaders().forEach(System.out::println);
+                        torqueLog.setHeaders(
+                                        Arrays.stream(headers)
+                                                        .map(String::trim)
+                                                        .toList());
 
-            String[] row;
+                        torqueLog.getHeaders().forEach(System.out::println);
 
-            while (
-                    (row = reader.readNext()) != null
-            ) {
+                        String[] row;
 
-                TorqueRecord record =
-                        new TorqueRecord();
+                        while ((row = reader.readNext()) != null) {
 
-                for (
-                        int i = 0;
-                        i < headers.length;
-                        i++
-                ) {
+                                TorqueRecord record = new TorqueRecord();
 
-                    String value =
-                            i < row.length
-                                    ? row[i]
-                                    : "";
+                                for (int i = 0; i < headers.length; i++) {
 
-                    String header =
-                                headers[i].trim();
+                                        String value = i < row.length
+                                                        ? row[i]
+                                                        : "";
 
-                        record.getValues().put(
-                                header,
-                                value
-                        );
+                                        String header = headers[i].trim();
+
+                                        record.getValues().put(
+                                                        header,
+                                                        value);
+
+                                }
+
+                                torqueLog.getRecords()
+                                                .add(record);
+
+                        }
 
                 }
 
-                torqueLog.getRecords()
-                        .add(record);
+                log.info(
+                                "CSV cargado. Headers={}, Records={}",
+                                torqueLog.getHeaders().size(),
+                                torqueLog.getRecords().size());
+                for (int i = 0; i < torqueLog.getHeaders().size(); i++) {
 
-            }
+                        System.out.println(
+                                        i + " -> " +
+                                                        torqueLog.getHeaders().get(i));
+
+                }
+
+                return torqueLog;
 
         }
-
-        log.info(
-                "CSV cargado. Headers={}, Records={}",
-                torqueLog.getHeaders().size(),
-                torqueLog.getRecords().size()
-        );
-        for (int i = 0; i < torqueLog.getHeaders().size(); i++) {
-
-                System.out.println(
-                        i + " -> " +
-                        torqueLog.getHeaders().get(i)
-                );
-
-        }               
-
-        return torqueLog;
-
-    }
 
 }

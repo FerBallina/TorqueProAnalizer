@@ -2,10 +2,7 @@ package com.example.torqueanalyzer.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
-import java.security.Key;
 import java.util.Date;
 import java.util.function.Function;
 
@@ -19,17 +16,16 @@ import java.util.function.Function;
 @Service
 public class JwtService {
 
-    private static final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    
-    private static final long EXPIRATION_TIME = 36000000; 
+    private static final javax.crypto.SecretKey SECRET_KEY = Jwts.SIG.HS256.key().build();
 
-    // 1. Generar el token (se usa en el Login)
+    private static final long EXPIRATION_TIME = 36000000;
+
     public String generarToken(String username, String role) {
         return Jwts.builder()
-                .setSubject(username)
-                .claim("role", role) // Guardamos el rol (ej: ROLE_ADMIN)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME))
+                .subject(username) // Antes: setSubject
+                .claim("role", role)
+                .issuedAt(new Date(System.currentTimeMillis())) // Antes: setIssuedAt
+                .expiration(new Date(System.currentTimeMillis() + EXPIRATION_TIME)) // Antes: setExpiration
                 .signWith(SECRET_KEY)
                 .compact();
     }

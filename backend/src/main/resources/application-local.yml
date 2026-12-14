@@ -1,0 +1,26 @@
+telemetry:
+  odb2:
+    enabled: true
+
+logging:
+  level:
+    com.example.torqueanalyzer.controller.LogController: DEBUG
+    com.example.torqueanalyzer.service.TorqueCSVProcessorService: DEBUG
+    com.example.torqueanalyzer.service.TorqueODB2ProcessorService: DEBUG
+    com.example.torqueanalyzer.service.TorqueDBProcessorService: DEBUG
+
+app:
+  swagger:
+    server-url: http://localhost:8080
+    
+#esto expone el logger de actuator y me permite incluso modificar el level, no dejarlo en prod
+#http://tu-app/actuator/loggers/class....
+management:
+  endpoints:
+    web:
+      exposure:
+        include: loggers
+
+spring:
+  config:
+    import: optional:file:backend/.env[.properties]
