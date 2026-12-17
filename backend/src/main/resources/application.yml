@@ -80,3 +80,17 @@ spring:
 telemetria:
   volcado-ms: 10000 # Tiempo en milisegundos (5 segundos). Podés cambiarlo a 10000 (10s), etc.
 
+telemetry:
+  odb2:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+monitoring:
+  prometheus:
+    username: ${PROMETHEUS_USER}
+    password: ${PROMETHEUS_PASSWORD}

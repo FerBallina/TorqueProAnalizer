@@ -20,10 +20,10 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    @Value("${spring.security.user.name:Default}")
+    @Value("${spring.security.user.name}")
     private String adminUser;
 
-    @Value("${spring.security.user.password:Default}")
+    @Value("${spring.security.user.password}")
     private String adminPass;
 
     private final JwtService jwtService;
