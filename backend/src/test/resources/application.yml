@@ -1,0 +1,104 @@
+torqueLive:
+  fields:
+    eml : Mail
+    v: Version
+    session: Session
+    id: Id
+    time: Device Time
+    kff1005: Latitude
+    kff1006: Longitude
+    kff1001: Fuel
+    kff1007: Throttle Position (%)
+
+# esta lista son los valores fijos que no me deberian faltar para poder dibujar los dos graficos principales
+torque:
+  fields:
+    time: Device Time
+    rpm: Engine RPM(rpm)
+    speed: GPS Speed (Meters/second)
+    coolant: Engine Coolant Temperature(°C)
+    latitude: Latitude
+    longitude: Longitude
+
+  thresholds:
+
+    Engine Coolant Temperature(°C):
+      min: 70
+      warning: 100
+      danger: 120
+
+    Engine RPM(rpm):
+      warning: 8000
+      danger: 9000
+      
+    Turbo Boost & Vacuum Gauge(psi):
+      warning: 10,12
+      danger: 8,15
+
+#para no ver en swagger los schemas
+springdoc:
+  swagger-ui:
+    defaultModelsExpandDepth: -1
+
+app:
+  swagger:
+    server-url: ""
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration: 36000000
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  datasource:
+    url: ${DB_NAME}
+    username: ${DB_USER:db_user}
+    password: ${DB_PASSWORD:db_pass}
+    driver-class-name: org.postgresql.Driver
+    #para que al arrancar spring si falla al intentar conectar con la DB
+    #Spring siga cargando a la espera de que en algun momento se conecte
+    hikari:
+      initialization-fail-timeout: -1 
+  security:
+    user:
+      name: ${ADMIN_USER:admin_user}
+      password: ${ADMIN_PASS:admin_pass}
+  
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update # Crea o actualiza la tabla automáticamente si no existe
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 5          # Agrupa los inserts de 50 en 50
+        order_inserts: true       # Optimiza el ordenamiento para el batching
+
+# Propiedad personalizada para manejar el tiempo del proceso asíncrono
+telemetria:
+  volcado-ms: 10000 # Tiempo en milisegundos (5 segundos). Podés cambiarlo a 10000 (10s), etc.
+
+telemetry:
+  odb2:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+monitoring:
+  prometheus:
+    username: ${PROMETHEUS_USER}
+    password: ${PROMETHEUS_PASSWORD}
+
+logging:
+  level:
+    com.example.torqueanalyzer.controller.LogController: DEBUG
+    com.example.torqueanalyzer.service.TorqueCSVProcessorService: DEBUG
+    com.example.torqueanalyzer.service.TorqueODB2ProcessorService: DEBUG
+    com.example.torqueanalyzer.service.TorqueDBProcessorService: DEBUG
+    com.example.torqueanalyzer.parser.TorqueCsvParser: DEBUG

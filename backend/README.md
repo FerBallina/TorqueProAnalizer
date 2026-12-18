@@ -77,3 +77,17 @@ CREATE INDEX IF NOT EXISTS idx_torque_telemetry_email ON torque_telemetry(email)
 -generar secret key 
   $bytes = New-Object byte[] 32; [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes); [Convert]::ToBase64String($bytes)
 
+-queries para prometheus:
+  tiempo de procesamiento de cada cvs
+    histogram_quantile(0.95, sum by (le) (rate(torque_csv_procesamiento_duracion_seconds_bucket[5m])))
+  Cuántos datos de telemetría (filas OBD-II) están entrando por segundo
+    rate(torque_telemetria_registros_total[5m])
+  Porcentaje de calidad de datos (filas descartadas vs. total recibido):
+    sum(rate(torque_telemetria_filas_descartadas[15m])) 
+    / 
+    (sum(rate(torque_telemetria_registros_total[15m])) + sum(rate(torque_telemetria_filas_descartadas[15m]))) * 100
+  tamaño promedio de los archivos
+    (rate(torque_csv_tamanio_bytes_sum[15m]) / rate(torque_csv_tamanio_bytes_count[15m])) / 1024
+  cantidad de alertas detectadas en la ultima hora
+    increase(torque_diagnostico_alertas_total[1h])
+

@@ -6,6 +6,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
+/*
+Este modulo sirve para poder obtener ya datos en la DB, la clase ODB2 es para recibir datos desde los equipos
+este en cambio querea los datos ya guardados, permite borrar datos.
+*/
 
 @Service
 @ConditionalOnProperty(name = "telemetry.odb2.enabled", havingValue = "true", matchIfMissing = true)

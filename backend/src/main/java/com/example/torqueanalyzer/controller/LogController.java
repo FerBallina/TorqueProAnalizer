@@ -24,25 +24,25 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * Controlador principal para las rutas de carga de logs y datos de telemetría.
  *
- * Expone endpoints para probar conectividad, subir archivos CSV y procesar datos
+ * Expone endpoints para probar conectividad, subir archivos CSV y procesar
+ * datos
  * en tiempo real. Centraliza la interacción con `TorqueLogService` y
  * `TorqueProcessorService` para entregar respuestas listas para el frontend.
  */
 @RestController
 @RequestMapping("/api")
 @RequiredArgsConstructor
-@Slf4j 
+@Slf4j
 public class LogController {
 
     private final TorqueCSVProcessorService torqueCSVProcessorService;
-    //private final TorqueODB2ProcessorService torqueODB2ProcessorService;
+    // private final TorqueODB2ProcessorService torqueODB2ProcessorService;
     private final TorqueODB2TelemetryService torqueODB2TelemetryService;
-    //private final TorqueDBProcessorService torqueDBProcessorService;
+    // private final TorqueDBProcessorService torqueDBProcessorService;
     private final TorqueDBTelemetryService torqueDBTelemetryService;
 
     @Operation(summary = "Test Ping", description = "es para testear si el backend esta activo")
-    @GetMapping(
-        value="/log/ping")
+    @GetMapping(value = "/log/ping")
     @SecurityRequirements
     public String ping() {
         log.debug("Ping endpoint reached");
@@ -50,37 +50,29 @@ public class LogController {
     }
 
     @Operation(summary = "Historial de sesiones", description = "Devuelve las sesiones agrupadas de un usuario en un rango de fechas formato YYYY-MM-DD")
-    @GetMapping(value="/log/history")
+    @GetMapping(value = "/log/history")
     @SecurityRequirements
     public ResponseEntity<List<SessionHistoryDto>> getHistory(
             @RequestParam("email") String email,
             @RequestParam("fromDate") String fromDate,
             @RequestParam("toDate") String toDate) {
-            
-            return torqueDBTelemetryService.getSessionHistory(email, fromDate, toDate);
+
+        return torqueDBTelemetryService.getSessionHistory(email, fromDate, toDate);
     }
 
     @Operation(summary = "Buscar data desde la DB", description = "Recibe data de un id y busca en la DB")
-    @GetMapping(
-        value="/log/liveData")
+    @GetMapping(value = "/log/liveData")
     @SecurityRequirements
     public ResponseEntity<TorqueLogResponse> liveData(@RequestParam("id") String id) {
-        System.out.println("liveData endpoint reached with id: " + id);
         return torqueDBTelemetryService.getData(id);
     }
-    
+
     @Operation(summary = "Upload CSV", description = "recibe la data de un file y la procesa")
-    @PostMapping(
-        value = "/log/upload",
-        consumes = MediaType.MULTIPART_FORM_DATA_VALUE,
-        produces = MediaType.APPLICATION_JSON_VALUE
-    )
+    @PostMapping(value = "/log/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @SecurityRequirements
     public TorqueLogResponse upload(
-            @RequestParam("file")
-            MultipartFile file
-    ) throws Exception {
-        return torqueCSVProcessorService.process(file);
+            @RequestParam("file") MultipartFile file) throws Exception {
+        return torqueCSVProcessorService.processCsv(file);
     }
 
     @Operation(summary = "Live ODB2 data", description = "recibe en vivo la data desde el odb2")

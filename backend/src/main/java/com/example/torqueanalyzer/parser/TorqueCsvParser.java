@@ -81,13 +81,12 @@ public class TorqueCsvParser {
                                 "CSV cargado. Headers={}, Records={}",
                                 torqueLog.getHeaders().size(),
                                 torqueLog.getRecords().size());
+
+                StringBuffer sb = new StringBuffer();
                 for (int i = 0; i < torqueLog.getHeaders().size(); i++) {
-
-                        System.out.println(
-                                        i + " -> " +
-                                                        torqueLog.getHeaders().get(i));
-
+                        sb.append(i + " -> " + torqueLog.getHeaders().get(i) + "\n");
                 }
+                log.debug(sb.toString());
 
                 return torqueLog;
 

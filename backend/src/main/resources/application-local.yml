@@ -4,6 +4,7 @@ logging:
     com.example.torqueanalyzer.service.TorqueCSVProcessorService: DEBUG
     com.example.torqueanalyzer.service.TorqueODB2ProcessorService: DEBUG
     com.example.torqueanalyzer.service.TorqueDBProcessorService: DEBUG
+    com.example.torqueanalyzer.parser.TorqueCsvParser: DEBUG
     org.springframework.security: DEBUG
 
 app:
